@@ -27,6 +27,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 -
 
+## [0.5.0-custom.4] - 2026-12-07
+
+### Changed
+
+- The README now describes the fork, how it differs from upstream LibreFit, and how to install it with Obtainium
+
 ## [0.5.0-custom.3] - 2026-12-01
 
 ### Added
