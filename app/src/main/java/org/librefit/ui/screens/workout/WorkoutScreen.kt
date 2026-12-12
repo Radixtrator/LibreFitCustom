@@ -146,6 +146,7 @@ fun SharedTransitionScope.WorkoutScreen(
     val workoutProgress by viewModel.workoutProgress.collectAsStateWithLifecycle()
 
     val previousPerformances by viewModel.previousPerformances.collectAsStateWithLifecycle()
+    val deloadSuggestions by viewModel.deloadSuggestions.collectAsStateWithLifecycle()
 
     val restTimerProgress by viewModel.restTimerProgress.collectAsStateWithLifecycle()
 
@@ -277,6 +278,9 @@ fun SharedTransitionScope.WorkoutScreen(
                 animatedVisibilityScope = animatedVisibilityScope,
                 exercisesWithSets = exercisesWithSets,
                 previousPerformances = previousPerformances,
+                deloadSuggestions = deloadSuggestions,
+                onDeload = viewModel::deloadExercise,
+                onSkipDeload = viewModel::skipDeload,
                 idSetWithRunningStopwatch = idSetWithRunningStopwatch,
                 timeElapsed = timeElapsed,
                 isStopwatchPaused = isStopwatchPaused,
@@ -337,6 +341,9 @@ private fun SharedTransitionScope.WorkoutScreenContent(
     animatedVisibilityScope: AnimatedVisibilityScope,
     exercisesWithSets: List<UiExerciseWithSets>,
     previousPerformances: List<List<PreviousPerformanceSet>?>,
+    deloadSuggestions: Set<Long> = emptySet(),
+    onDeload: (Long) -> Unit = {},
+    onSkipDeload: (Long) -> Unit = {},
     timeElapsed: Int,
     isStopwatchPaused: Boolean,
     workoutProgress: Pair<Int, Int>,
@@ -512,6 +519,9 @@ private fun SharedTransitionScope.WorkoutScreenContent(
                         animatedVisibilityScope = animatedVisibilityScope,
                         exerciseWithSets = exerciseWithSets,
                         previousPerformances = previousPerformances.getOrNull(i),
+                        deloadSuggested = exerciseWithSets.exercise.id in deloadSuggestions,
+                        onDeload = { onDeload(exerciseWithSets.exercise.id) },
+                        onSkipDeload = { onSkipDeload(exerciseWithSets.exercise.id) },
                         idSetWithRunningStopwatch = idSetWithRunningStopwatch,
                         useScrollWheelForInput = useScrollWheelForInput,
                         workout = true,

@@ -60,6 +60,7 @@ import org.librefit.ui.models.restTimeAfterFailing
 import org.librefit.ui.models.withAmrap
 import org.librefit.ui.models.withNormalizedExercisePositions
 import org.librefit.ui.models.withRoutineEdits
+import org.librefit.util.Deload
 import org.librefit.util.RepProgression
 import org.librefit.util.WeightProgression
 import kotlin.random.Random
@@ -150,24 +151,120 @@ class WorkoutScreenViewModel(
      * Only a workout without a routine, i.e. an empty workout, falls back to the latest workout
      * with that exercise.
      */
-    private suspend fun previousSessionOf(eWs: UiExerciseWithSets, w: UiWorkout): ExerciseWithSets? {
+    private suspend fun previousSessionOf(eWs: UiExerciseWithSets, w: UiWorkout): ExerciseWithSets? =
+        previousSessionsOf(eWs, w, limit = 1).firstOrNull()
+
+    /**
+     * The previous sessions of [eWs], the latest first, at most [limit] of them, matched as
+     * [previousSessionOf] does.
+     */
+    private suspend fun previousSessionsOf(
+        eWs: UiExerciseWithSets,
+        w: UiWorkout,
+        limit: Int
+    ): List<ExerciseWithSets> {
         val idExerciseDC = eWs.exerciseDC.id
         val list = workoutRepository.getCompletedWorkoutsWithExercisesWithIdExerciseDC(
             idExerciseDC = idExerciseDC
         ).firstOrNull().orEmpty()
 
-        val previousWorkout = list.firstOrNull { it.workout.routineId == w.routineId }
-            ?: if (isFromRoutine(w)) null else list.firstOrNull()
+        val sameRoutine = list.filter { it.workout.routineId == w.routineId }
+        val previousWorkouts = sameRoutine.ifEmpty { if (isFromRoutine(w)) emptyList() else list }
 
         // The repository keeps only the exercises with this exerciseDC, sorted by position
         val occurrence = exercises.value
             .filter { it.exerciseDC.id == idExerciseDC }
             .indexOfFirst { it.exercise.id == eWs.exercise.id }
             .coerceAtLeast(0)
-        val previousOccurrences = previousWorkout?.exercisesWithSets.orEmpty()
-            .filter { it.exerciseDC.id == idExerciseDC }
 
-        return previousOccurrences.getOrNull(occurrence)
+        // A workout without this occurrence ends the history, as it breaks the run of sessions
+        return previousWorkouts.asSequence()
+            .map { previousWorkout ->
+                previousWorkout.exercisesWithSets
+                    .filter { it.exerciseDC.id == idExerciseDC }
+                    .getOrNull(occurrence)
+            }
+            .takeWhile { it != null }
+            .filterNotNull()
+            .take(limit)
+            .toList()
+    }
+
+    private val _deloadSuggestions = MutableStateFlow<Set<Long>>(emptySet())
+
+    /**
+     * The ids of the exercises the user is offered to deload, refer to [Deload]. An exercise leaves
+     * it once deloaded, refer to [deloadExercise], or skipped, refer to [skipDeload].
+     */
+    val deloadSuggestions = _deloadSuggestions.asStateFlow()
+
+    /**
+     * Looks for the exercises that are stalled, refer to [Deload.isStalled]. An exercise whose sets
+     * are already planned below the stalled load, e.g. a resumed workout that was deloaded before,
+     * or that sits at the bottom of its rep range without a load, is not offered again.
+     */
+    private suspend fun findStalledExercises() {
+        val w = workout.value
+        val stalled = exercises.value.filter { eWs ->
+            val mode = eWs.exercise.setMode
+            if (mode == SetMode.DURATION) return@filter false
+
+            val tracksLoad = mode == SetMode.LOAD || mode == SetMode.BODYWEIGHT_WITH_LOAD
+            val range = eWs.exercise.repRange
+            if (!tracksLoad && !range.isActive) return@filter false
+
+            val sessions = previousSessionsOf(eWs, w, limit = Deload.STALLED_SESSIONS)
+                .filter { it.exercise.setMode == mode }
+                .map { it.sets }
+            if (!Deload.isStalled(sessions, tracksLoad)) return@filter false
+
+            val plannedSets = eWs.sets.filter { !it.completed }
+            if (plannedSets.isEmpty()) return@filter false
+            if (tracksLoad) {
+                plannedSets.maxOf { it.load } >= Deload.sessionLoad(sessions.first())
+            } else {
+                plannedSets.any { it.reps != range.min }
+            }
+        }.map { it.exercise.id }.toSet()
+
+        _deloadSuggestions.update { stalled }
+    }
+
+    /**
+     * Deloads the sets of the exercise not trained yet: the load goes down to
+     * [Deload.deloadedLoad] and, with a rep range, the repetitions go back to its bottom.
+     */
+    fun deloadExercise(id: Long) {
+        val unitSystem = userPreferences.unitSystem.value
+        _exercises.update { currentExercises ->
+            currentExercises.map { eWs ->
+                if (eWs.exercise.id != id) return@map eWs
+                val mode = eWs.exercise.setMode
+                val tracksLoad = mode == SetMode.LOAD || mode == SetMode.BODYWEIGHT_WITH_LOAD
+                val range = eWs.exercise.repRange
+                eWs.copy(
+                    sets = eWs.sets.map { set ->
+                        if (set.completed) return@map set
+                        var deloaded = set
+                        if (tracksLoad) deloaded = deloaded.copy(load = Deload.deloadedLoad(set.load, unitSystem))
+                        if (range.isActive) {
+                            deloaded = deloaded.copy(
+                                reps = range.min,
+                                targetReps = if (set.isAmrap) range.min else set.targetReps
+                            )
+                        }
+                        deloaded
+                    }.toImmutableList()
+                )
+            }
+        }
+        _deloadSuggestions.update { it - id }
+        syncToRepository()
+    }
+
+    /** Hides the deload offer of the exercise for this workout */
+    fun skipDeload(id: Long) {
+        _deloadSuggestions.update { it - id }
     }
 
     private suspend fun previousPerformancesOf(
@@ -344,6 +441,8 @@ class WorkoutScreenViewModel(
                 _idsOfSetsWithStopwatchNotStartedAtLeastOnce.update {
                     exercises.value.flatMap { it.sets }.map { it.id }.toSet()
                 }
+
+                findStalledExercises()
 
                 isLoaded = true
 

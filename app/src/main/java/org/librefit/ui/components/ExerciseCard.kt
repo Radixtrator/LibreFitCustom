@@ -217,6 +217,10 @@ import kotlin.time.Duration.Companion.seconds
  * @param updateExerciseWeightIncrement A function to update the weight increment based on [UiExercise.id].
  * For more details, refer to [org.librefit.ui.screens.workout.WorkoutScreenViewModel.updateExerciseWeightIncrement]
  * and [org.librefit.ui.screens.editWorkout.EditWorkoutScreenViewModel.updateExerciseWeightIncrement].
+ * @param deloadSuggested Whether the exercise is stalled and a deload is offered, refer to
+ * [org.librefit.util.Deload].
+ * @param onDeload Invoked when the user accepts the deload.
+ * @param onSkipDeload Invoked when the user skips the deload.
  * @param updateExerciseRepRange A function to update the rep range based on [UiExercise.id].
  * Refer to [org.librefit.util.RepProgression].
  * @param updateSetCompleted A function to update completed state based on [UiSet.id]. For more details, refer to
@@ -266,6 +270,9 @@ fun SharedTransitionScope.ExerciseCard(
     exerciseWithSets: UiExerciseWithSets,
     previousPerformances: List<PreviousPerformanceSet>? = null,
     workout: Boolean = false,
+    deloadSuggested: Boolean = false,
+    onDeload: () -> Unit = {},
+    onSkipDeload: () -> Unit = {},
     editMode: Boolean = !workout,
     idSetWithRunningStopwatch: Long? = null,
     addSet: (Long) -> Unit,
@@ -764,6 +771,15 @@ fun SharedTransitionScope.ExerciseCard(
                         }
                     }
 
+                    // The exercise failed several sessions in a row, so a deload is offered
+                    AnimatedVisibility(visible = workout && !editMode && deloadSuggested) {
+                        DeloadBanner(
+                            hasRepRange = exerciseWithSets.exercise.repRange.isActive,
+                            onDeload = onDeload,
+                            onSkip = onSkipDeload
+                        )
+                    }
+
                     // Progressive overload. It is meaningful only for the set modes carrying a load,
                     // and like the other settings of the exercise it is only changed while editing
                     if (editMode) {
@@ -1251,6 +1267,47 @@ private fun WeightIncrementRow(
                 modifier = Modifier.size(28.dp)
             ) {
                 Text("+", color = MaterialTheme.colorScheme.onSurface)
+            }
+        }
+    }
+}
+
+/**
+ * Offers to deload a stalled exercise, refer to [org.librefit.util.Deload].
+ */
+@Composable
+private fun DeloadBanner(
+    hasRepRange: Boolean,
+    onDeload: () -> Unit,
+    onSkip: () -> Unit
+) {
+    ElevatedCard(
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.elevatedCardColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer,
+            contentColor = MaterialTheme.colorScheme.onErrorContainer
+        )
+    ) {
+        Column(modifier = Modifier.padding(15.dp)) {
+            Text(
+                text = stringResource(R.string.deload_title),
+                style = MaterialTheme.typography.titleMedium
+            )
+            Text(
+                text = stringResource(
+                    if (hasRepRange) R.string.deload_message_rep_range else R.string.deload_message
+                )
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                TextButton(onClick = onSkip) {
+                    Text(stringResource(R.string.deload_skip))
+                }
+                TextButton(onClick = onDeload) {
+                    Text(stringResource(R.string.deload_action))
+                }
             }
         }
     }
