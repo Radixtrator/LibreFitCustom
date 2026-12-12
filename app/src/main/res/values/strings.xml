@@ -212,8 +212,8 @@
     <string name="rep_range_off">Off</string>
     <string name="rep_range_desc"># Rep range\n\nA rep range makes the repetitions climb before the weight goes up, as in a *double progression* scheme.\n\nSet **From** and **To** to the bottom and top of the range, and **Step** to how many repetitions are added after every successful session. For example 8 to 12 with a step of 2 plans 8, 10, 12, then 8 again with more weight.\n\nA session is successful when you complete **every** set of the exercise and none of them is marked as *missed reps*. Then the next session plans more repetitions with the same load. Once a session at the top of the range is successful, the next one starts over at the bottom of the range and the load goes up by the *weight increase* of the exercise.\n\nIf a session is not successful, the next one keeps the same repetitions and load, so you get another try.\n\nThe planned repetitions show next to the previous performance with an arrow, and starting the workout fills them in. AMRAP sets get the planned repetitions as their target.\n\nSet **From** to zero to turn the rep range off. The exercise then keeps fixed repetitions and the load goes up after every successful session, e.g. for 5 reps every time.</string>
     <string name="deload_title">Missed reps 3 sessions in a row</string>
-    <string name="deload_message">Deload this exercise by 10%?</string>
-    <string name="deload_message_rep_range">Deload this exercise by 10% and go back to the bottom of its rep range?</string>
+    <string name="deload_message" formatted="false">Deload this exercise by 10%?</string>
+    <string name="deload_message_rep_range" formatted="false">Deload this exercise by 10% and go back to the bottom of its rep range?</string>
     <string name="deload_action">Deload</string>
     <string name="deload_skip">Skip</string>
     <string name="amrap">AMRAP</string>
