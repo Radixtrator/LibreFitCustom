@@ -91,6 +91,7 @@ import org.librefit.enums.SetMode
 import org.librefit.enums.exercise.Category
 import org.librefit.enums.exercise.Equipment
 import org.librefit.enums.userPreferences.ThemeMode
+import org.librefit.models.RepRange
 import org.librefit.models.Weight
 import org.librefit.nav.Route
 import org.librefit.ui.components.ExerciseCard
@@ -304,6 +305,7 @@ fun SharedTransitionScope.WorkoutScreen(
                 updateExerciseSetMode = viewModel::updateExerciseSetMode,
                 updateExerciseSupersetGroup = viewModel::updateExerciseSupersetGroup,
                 updateExerciseWeightIncrement = viewModel::updateExerciseWeightIncrement,
+                updateExerciseRepRange = viewModel::updateExerciseRepRange,
                 deleteExercise = { id ->
                     idExerciseToDelete.value = id
                 },
@@ -360,6 +362,7 @@ private fun SharedTransitionScope.WorkoutScreenContent(
     updateExerciseSetMode: (SetMode, Long) -> Unit,
     updateExerciseSupersetGroup: (Long?, Long) -> Unit,
     updateExerciseWeightIncrement: (Weight, Long) -> Unit,
+    updateExerciseRepRange: (RepRange, Long) -> Unit,
     deleteExercise: (Long) -> Unit,
     moveExercise: (Int, Int) -> Unit,
     onSelectedExerciseIdChange: (Long, String) -> Unit,
@@ -540,6 +543,7 @@ private fun SharedTransitionScope.WorkoutScreenContent(
                         updateExerciseSetMode = updateExerciseSetMode,
                         updateExerciseSupersetGroup = updateExerciseSupersetGroup,
                         updateExerciseWeightIncrement = updateExerciseWeightIncrement,
+                        updateExerciseRepRange = updateExerciseRepRange,
                         updateSetTime = updateSetTime,
                         updateSetReps = updateSetReps,
                         updateSetLoad = updateSetLoad,
@@ -797,6 +801,7 @@ private fun WorkoutScreenPreview() {
                             updateExerciseSetMode = { _, _ -> },
                             updateExerciseSupersetGroup = { _, _ -> },
                             updateExerciseWeightIncrement = { _, _ -> },
+                            updateExerciseRepRange = { _, _ -> },
                             deleteExercise = {},
                             moveExercise = { _, _ -> },
                             onSelectedExerciseIdChange = { _, _ -> },

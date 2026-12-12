@@ -58,6 +58,7 @@ import org.librefit.enums.exercise.Category
 import org.librefit.enums.exercise.Equipment
 import org.librefit.enums.userPreferences.ThemeMode
 import org.librefit.models.RoutineFile
+import org.librefit.models.RepRange
 import org.librefit.models.Weight
 import org.librefit.nav.Route
 import org.librefit.ui.components.ExerciseCard
@@ -173,6 +174,7 @@ fun SharedTransitionScope.EditWorkoutScreen(
         updateExerciseSetMode = viewModel::updateExerciseSetMode,
         updateExerciseSupersetGroup = viewModel::updateExerciseSupersetGroup,
         updateExerciseWeightIncrement = viewModel::updateExerciseWeightIncrement,
+        updateExerciseRepRange = viewModel::updateExerciseRepRange,
         moveExercise = viewModel::moveExercise,
         saveWorkoutWithExercisesInDB = viewModel::saveWorkoutWithExercisesInDB,
         saveDefaultBarWeight = viewModel::saveDefaultBarWeight
@@ -216,6 +218,7 @@ private fun SharedTransitionScope.EditWorkoutScreenContent(
     updateExerciseSetMode: (SetMode, Long) -> Unit,
     updateExerciseSupersetGroup: (Long?, Long) -> Unit,
     updateExerciseWeightIncrement: (Weight, Long) -> Unit,
+    updateExerciseRepRange: (RepRange, Long) -> Unit,
     moveExercise: (Int, Int) -> Unit,
     saveWorkoutWithExercisesInDB: () -> Unit,
     saveDefaultBarWeight: (Double) -> Unit,
@@ -426,6 +429,7 @@ private fun SharedTransitionScope.EditWorkoutScreenContent(
                             updateExerciseSetMode = updateExerciseSetMode,
                             updateExerciseSupersetGroup = updateExerciseSupersetGroup,
                             updateExerciseWeightIncrement = updateExerciseWeightIncrement,
+                            updateExerciseRepRange = updateExerciseRepRange,
                             showInfo = onInfoModeChange,
                             updateSetTime = updateSetTime,
                             updateSetReps = updateSetReps,
@@ -530,6 +534,7 @@ private fun EditWorkoutScreenPreview() {
                     updateExerciseSetMode = { _, _ -> },
                     updateExerciseSupersetGroup = { _, _ -> },
                     updateExerciseWeightIncrement = { _, _ -> },
+                    updateExerciseRepRange = { _, _ -> },
                     moveExercise = { _, _ -> },
                     updateSetTime = { _, _ -> },
                     updateSetReps = { _, _ -> },

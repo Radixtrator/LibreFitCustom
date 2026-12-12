@@ -127,6 +127,7 @@ import org.librefit.enums.SetMode
 import org.librefit.enums.exercise.Equipment
 import org.librefit.enums.userPreferences.ThemeMode
 import org.librefit.enums.userPreferences.UnitSystem
+import org.librefit.models.RepRange
 import org.librefit.models.Weight
 import org.librefit.nav.LocalUnitSystem
 import org.librefit.ui.components.dialogs.AmrapRepsDialog
@@ -216,6 +217,8 @@ import kotlin.time.Duration.Companion.seconds
  * @param updateExerciseWeightIncrement A function to update the weight increment based on [UiExercise.id].
  * For more details, refer to [org.librefit.ui.screens.workout.WorkoutScreenViewModel.updateExerciseWeightIncrement]
  * and [org.librefit.ui.screens.editWorkout.EditWorkoutScreenViewModel.updateExerciseWeightIncrement].
+ * @param updateExerciseRepRange A function to update the rep range based on [UiExercise.id].
+ * Refer to [org.librefit.util.RepProgression].
  * @param updateSetCompleted A function to update completed state based on [UiSet.id]. For more details, refer to
  * [org.librefit.ui.screens.workout.WorkoutScreenViewModel.updateSetCompleted] and
  * [org.librefit.ui.screens.editWorkout.EditWorkoutScreenViewModel.updateSetCompleted].
@@ -284,6 +287,7 @@ fun SharedTransitionScope.ExerciseCard(
     updateExerciseSetMode: (SetMode, Long) -> Unit,
     updateExerciseSupersetGroup: (Long?, Long) -> Unit,
     updateExerciseWeightIncrement: (Weight, Long) -> Unit,
+    updateExerciseRepRange: (RepRange, Long) -> Unit,
     updateSetTime: (Int, Long) -> Unit,
     updateSetReps: (Int, Long) -> Unit,
     updateSetLoad: (Weight, Long) -> Unit,
@@ -776,6 +780,15 @@ fun SharedTransitionScope.ExerciseCard(
                                 showInfo = showInfo
                             )
                         }
+                        AnimatedVisibility(visible = exerciseWithSets.exercise.setMode != SetMode.DURATION) {
+                            RepRangeRow(
+                                repRange = exerciseWithSets.exercise.repRange,
+                                onRepRangeChange = { newRange ->
+                                    updateExerciseRepRange(newRange, exerciseWithSets.exercise.id)
+                                },
+                                showInfo = showInfo
+                            )
+                        }
                     }
 
                     ElevatedCard(
@@ -1244,6 +1257,111 @@ private fun WeightIncrementRow(
 }
 
 /**
+ * The control letting the user configure [UiExercise.repRange], refer to
+ * [org.librefit.util.RepProgression]. The bottom of the range never goes above its top, and a
+ * bottom of zero turns the range off.
+ *
+ * @param repRange The currently configured range.
+ * @param onRepRangeChange Invoked with the new range.
+ * @param showInfo Refer to [org.librefit.ui.components.modalBottomSheets.InfoModalBottomSheet]
+ */
+@Composable
+private fun RepRangeRow(
+    repRange: RepRange,
+    onRepRangeChange: (RepRange) -> Unit,
+    showInfo: (InfoMode) -> Unit
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(
+                // Read more at InfoModalBottomSheet
+                onClick = { showInfo(InfoMode.REP_RANGE) }
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_info),
+                    contentDescription = stringResource(R.string.info)
+                )
+            }
+            Text(
+                stringResource(R.string.rep_range) + if (repRange.isActive) {
+                    ": ${repRange.min}\u2013${repRange.max}"
+                } else {
+                    " (" + stringResource(R.string.rep_range_off) + ")"
+                }
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            RepRangeStepper(
+                label = stringResource(R.string.rep_range_from),
+                value = repRange.min,
+                onValueChange = { min ->
+                    onRepRangeChange(repRange.copy(min = min, max = maxOf(repRange.max, min)))
+                },
+                range = 0..RepRange.MAX_REPS
+            )
+            RepRangeStepper(
+                label = stringResource(R.string.rep_range_to),
+                value = repRange.max,
+                onValueChange = { max ->
+                    onRepRangeChange(repRange.copy(max = max, min = minOf(repRange.min, max)))
+                },
+                range = 0..RepRange.MAX_REPS
+            )
+            RepRangeStepper(
+                label = stringResource(R.string.rep_range_step),
+                value = repRange.step,
+                onValueChange = { step -> onRepRangeChange(repRange.copy(step = step)) },
+                range = 1..RepRange.MAX_REPS
+            )
+        }
+    }
+}
+
+/**
+ * A small labelled stepper used by [RepRangeRow], kept within [range].
+ */
+@Composable
+private fun RepRangeStepper(
+    label: String,
+    value: Int,
+    onValueChange: (Int) -> Unit,
+    range: IntRange
+) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            text = label,
+            color = MaterialTheme.colorScheme.secondary,
+            style = MaterialTheme.typography.labelSmall
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(
+                onClick = { onValueChange((value - 1).coerceIn(range)) },
+                enabled = value > range.first,
+                modifier = Modifier.size(28.dp)
+            ) {
+                Text("-", color = MaterialTheme.colorScheme.onSurface)
+            }
+            Text(
+                text = value.toString(),
+                modifier = Modifier.width(32.dp),
+                textAlign = TextAlign.Center
+            )
+            IconButton(
+                onClick = { onValueChange((value + 1).coerceIn(range)) },
+                enabled = value < range.last,
+                modifier = Modifier.size(28.dp)
+            ) {
+                Text("+", color = MaterialTheme.colorScheme.onSurface)
+            }
+        }
+    }
+}
+
+/**
  * The largest increment that can be configured, expressed in the unit of the current
  * [UnitSystem]. Anything above it is a typo rather than an intention, and [Weight] would throw for
  * values outside of its own range. The steppers keep within it as well: they move the increment by
@@ -1605,10 +1723,15 @@ private fun Set(
                             },
                             textAlign = TextAlign.Center,
                         )
-                        // The last session was fully completed, so the load goes up this time
-                        values.suggestedLoad?.let { suggestedLoad ->
+                        // The last session was fully completed, so the load goes up this time,
+                        // and a rep range plans the repetitions of this session
+                        val suggestion = listOfNotNull(
+                            values.suggestedLoad?.formatToText(),
+                            values.suggestedReps?.let { "* $it" }
+                        )
+                        if (suggestion.isNotEmpty()) {
                             Text(
-                                text = "\u2192 " + suggestedLoad.formatToText(),
+                                text = "\u2192 " + suggestion.joinToString(" "),
                                 color = MaterialTheme.colorScheme.primary,
                                 style = MaterialTheme.typography.labelSmall,
                                 textAlign = TextAlign.Center
@@ -1951,6 +2074,9 @@ private fun ExerciseCardPreview() {
                         e.value = e.value.copy(
                             exercise = e.value.exercise.copy(weightIncrement = weightIncrement)
                         )
+                    },
+                    updateExerciseRepRange = { repRange, _ ->
+                        e.value = e.value.copy(exercise = e.value.exercise.copy(repRange = repRange))
                     },
                     updateSetTime = { time, id ->
                         e.value = e.value.copy(

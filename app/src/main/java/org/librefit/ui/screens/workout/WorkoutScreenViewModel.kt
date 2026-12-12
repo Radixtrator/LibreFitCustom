@@ -38,6 +38,7 @@ import org.librefit.enums.SetMode
 import org.librefit.enums.WorkoutState
 import org.librefit.enums.exercise.Category
 import org.librefit.enums.exercise.Equipment
+import org.librefit.models.RepRange
 import org.librefit.models.Weight
 import org.librefit.nav.Route
 import org.librefit.services.WorkoutService
@@ -59,6 +60,7 @@ import org.librefit.ui.models.restTimeAfterFailing
 import org.librefit.ui.models.withAmrap
 import org.librefit.ui.models.withNormalizedExercisePositions
 import org.librefit.ui.models.withRoutineEdits
+import org.librefit.util.RepProgression
 import org.librefit.util.WeightProgression
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.milliseconds
@@ -175,9 +177,11 @@ class WorkoutScreenViewModel(
         list.map { eWs ->
             val previousEWS = previousSessionOf(eWs, w)
 
-            // The load goes up only when the whole previous session of this exercise went well
-            val previousSessionSuccessful =
-                WeightProgression.isSessionSuccessful(previousEWS?.sets.orEmpty())
+            val repPlan = RepProgression.nextPlan(eWs.exercise.repRange, previousEWS?.sets.orEmpty())
+            // The load goes up only when the whole previous session of this exercise went well,
+            // and with a rep range only once its top has been completed
+            val previousSessionSuccessful = repPlan?.raiseLoad
+                ?: WeightProgression.isSessionSuccessful(previousEWS?.sets.orEmpty())
             val incrementMultiplier =
                 WeightProgression.incrementMultiplier(previousEWS?.sets.orEmpty())
             List(eWs.sets.size) { index ->
@@ -220,7 +224,12 @@ class WorkoutScreenViewModel(
                     )
 
                     SetMode.DURATION -> PreviousPerformanceSet(time = time)
-                }.copy(failed = previousSet?.failed == true)
+                }.copy(
+                    failed = previousSet?.failed == true,
+                    suggestedReps = repPlan?.reps?.takeIf {
+                        previousSet != null && eWs.exercise.setMode != SetMode.DURATION
+                    }
+                )
 
             }
         }
@@ -238,7 +247,9 @@ class WorkoutScreenViewModel(
                 val set = eWs.sets[setToUpdateIndex]
                 // An AMRAP set is planned for its target, not for what was reached by going to the
                 // limit. A target already planned for the set wins over the previous one
-                val reps = if (set.isAmrap && set.targetReps > 0) set.targetReps else values.repsToApply
+                // A rep range decides the repetitions on its own, refer to RepProgression
+                val reps = values.suggestedReps
+                    ?: if (set.isAmrap && set.targetReps > 0) set.targetReps else values.repsToApply
                 // When the previous session was fully completed, apply the progressed load instead
                 val loadToApply = values.suggestedLoad ?: load
                 // A set that was AMRAP last time stays AMRAP, with the target it had
@@ -247,6 +258,10 @@ class WorkoutScreenViewModel(
                     if (values.targetReps > 0 && !(set.isAmrap && set.targetReps > 0)) {
                         updateSetTargetReps(values.targetReps, setId)
                     }
+                }
+                // The target of an AMRAP set follows the rep range as well
+                if (values.suggestedReps != null && (set.isAmrap || values.isAmrap)) {
+                    updateSetTargetReps(values.suggestedReps, setId)
                 }
                 when (eWs.exercise.setMode) {
                     SetMode.LOAD -> {
@@ -683,6 +698,19 @@ class WorkoutScreenViewModel(
         _exercises.update { currentExercises ->
             currentExercises.map { eWs ->
                 if (eWs.exercise.id == id) eWs.copy(exercise = eWs.exercise.copy(weightIncrement = weightIncrement)) else eWs
+            }
+        }
+        syncToRepository()
+    }
+
+    /**
+     * Updates [org.librefit.ui.models.UiExercise.repRange], i.e. the repetitions the exercise climbs
+     * through before the load goes up. Refer to [org.librefit.util.RepProgression].
+     */
+    fun updateExerciseRepRange(repRange: RepRange, id: Long) {
+        _exercises.update { currentExercises ->
+            currentExercises.map { eWs ->
+                if (eWs.exercise.id == id) eWs.copy(exercise = eWs.exercise.copy(repRange = repRange)) else eWs
             }
         }
         syncToRepository()

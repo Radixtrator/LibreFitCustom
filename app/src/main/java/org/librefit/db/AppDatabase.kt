@@ -28,7 +28,7 @@ import org.librefit.db.entity.Workout
 
 @Database(
     entities = [Workout::class, Exercise::class, Set::class, Measurement::class, ExerciseDC::class],
-    version = 7,
+    version = 8,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -140,6 +140,30 @@ abstract class AppDatabase : RoomDatabase() {
                           )
                     )
                     WHERE state = 'ROUTINE'
+                    """.trimIndent()
+                )
+            }
+        }
+
+        // The repetition range of double progression, refer to org.librefit.models.RepRange
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    ALTER TABLE exercises
+                    ADD COLUMN repRangeMin INTEGER NOT NULL DEFAULT 0
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    ALTER TABLE exercises
+                    ADD COLUMN repRangeMax INTEGER NOT NULL DEFAULT 0
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    ALTER TABLE exercises
+                    ADD COLUMN repRangeStep INTEGER NOT NULL DEFAULT 1
                     """.trimIndent()
                 )
             }

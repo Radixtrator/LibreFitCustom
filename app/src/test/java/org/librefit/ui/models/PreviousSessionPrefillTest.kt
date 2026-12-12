@@ -14,6 +14,7 @@ import org.librefit.db.entity.Set
 import org.librefit.db.relations.ExerciseWithSets
 import org.librefit.enums.SetMode
 import org.librefit.enums.userPreferences.UnitSystem
+import org.librefit.models.RepRange
 import org.librefit.models.Weight
 import kotlin.math.roundToInt
 import kotlin.test.Test
@@ -188,5 +189,55 @@ class PreviousSessionPrefillTest {
             listOf(135.0, 135.0, 190.0),
             result.pounds()
         )
+    }
+
+    private fun rangePlanned(sets: Int = 3) = UiExerciseWithSets(
+        exercise = UiExercise(
+            weightIncrement = increment,
+            repRange = RepRange(min = 8, max = 12, step = 2)
+        ),
+        sets = List(sets) { index ->
+            UiSet(id = index.toLong(), load = Weight.pounds(100.0), reps = 8)
+        }.toImmutableList()
+    )
+
+    @Test
+    fun `a rep range climbs the reps and keeps the load`() {
+        val result = rangePlanned().prefilledFrom(
+            previous(done(100.0, 8), done(100.0, 8), done(100.0, 8))
+        )
+
+        assertEquals(List(3) { 100.0 }, result.pounds())
+        assertEquals(List(3) { 10 }, result.sets.map { it.reps })
+    }
+
+    @Test
+    fun `a rep range at the top goes back to the bottom with more load`() {
+        val result = rangePlanned().prefilledFrom(
+            previous(done(100.0, 12), done(100.0, 12), done(100.0, 12))
+        )
+
+        assertEquals(List(3) { 105.0 }, result.pounds())
+        assertEquals(List(3) { 8 }, result.sets.map { it.reps })
+    }
+
+    @Test
+    fun `a rep range repeats the reps after a failed set`() {
+        val result = rangePlanned().prefilledFrom(
+            previous(done(100.0, 10), done(100.0, 10), done(100.0, 7, failed = true))
+        )
+
+        assertEquals(List(3) { 100.0 }, result.pounds())
+        assertEquals(List(3) { 10 }, result.sets.map { it.reps })
+    }
+
+    @Test
+    fun `a rep range also plans a set that was not done last time`() {
+        val result = rangePlanned(sets = 4).prefilledFrom(
+            previous(done(100.0, 10), done(100.0, 10), done(100.0, 10))
+        )
+
+        assertEquals(List(4) { 12 }, result.sets.map { it.reps })
+        assertEquals(100.0, result.pounds().last())
     }
 }

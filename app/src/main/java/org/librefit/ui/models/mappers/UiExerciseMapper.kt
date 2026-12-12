@@ -9,6 +9,7 @@
 package org.librefit.ui.models.mappers
 
 import org.librefit.db.entity.Exercise
+import org.librefit.models.RepRange
 import org.librefit.ui.models.UiExercise
 
 fun Exercise.toUi(): UiExercise {
@@ -19,6 +20,7 @@ fun Exercise.toUi(): UiExercise {
         setMode = this.setMode,
         restTime = this.restTime,
         weightIncrement = this.weightIncrement,
+        repRange = RepRange(min = repRangeMin, max = repRangeMax, step = repRangeStep),
         position = this.position,
         supersetGroupId = this.supersetGroupId,
         workoutId = this.workoutId
@@ -33,6 +35,9 @@ fun UiExercise.toEntity(): Exercise {
         setMode = this.setMode,
         restTime = this.restTime,
         weightIncrement = this.weightIncrement,
+        repRangeMin = this.repRange.min,
+        repRangeMax = this.repRange.max,
+        repRangeStep = this.repRange.step,
         position = this.position,
         supersetGroupId = this.supersetGroupId,
         workoutId = this.workoutId

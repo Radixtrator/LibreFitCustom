@@ -31,6 +31,7 @@ import org.librefit.enums.WorkoutState
 import org.librefit.enums.exercise.Category
 import org.librefit.enums.exercise.Equipment
 import org.librefit.models.RoutineFile
+import org.librefit.models.RepRange
 import org.librefit.models.Weight
 import org.librefit.nav.Route
 import org.librefit.ui.models.UiExercise
@@ -337,6 +338,19 @@ class EditWorkoutScreenViewModel(
         _exercises.update { currentExercises ->
             currentExercises.map { eWs ->
                 if (eWs.exercise.id == id) eWs.copy(exercise = eWs.exercise.copy(weightIncrement = weightIncrement)) else eWs
+            }
+        }
+        syncToRepository()
+    }
+
+    /**
+     * Updates [org.librefit.ui.models.UiExercise.repRange], i.e. the repetitions the exercise climbs
+     * through before the load goes up. Refer to [org.librefit.util.RepProgression].
+     */
+    fun updateExerciseRepRange(repRange: RepRange, id: Long) {
+        _exercises.update { currentExercises ->
+            currentExercises.map { eWs ->
+                if (eWs.exercise.id == id) eWs.copy(exercise = eWs.exercise.copy(repRange = repRange)) else eWs
             }
         }
         syncToRepository()

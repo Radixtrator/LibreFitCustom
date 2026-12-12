@@ -102,6 +102,7 @@ private fun UiExerciseWithSets.withExerciseEdits(
         notes = if (a.notes != b.notes) a.notes else exercise.notes,
         restTime = if (a.restTime != b.restTime) a.restTime else exercise.restTime,
         weightIncrement = if (a.weightIncrement != b.weightIncrement) a.weightIncrement else exercise.weightIncrement,
+        repRange = if (a.repRange != b.repRange) a.repRange else exercise.repRange,
         setMode = if (a.setMode != b.setMode) a.setMode else exercise.setMode,
         supersetGroupId = if (a.supersetGroupId != b.supersetGroupId) a.supersetGroupId else exercise.supersetGroupId
     )

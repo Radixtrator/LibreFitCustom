@@ -26,6 +26,9 @@ import org.librefit.models.Weight
  * [org.librefit.db.entity.Set.targetReps].
  * @property failed Whether the set was marked as missed reps in the previous session. Refer to
  * [org.librefit.db.entity.Set.failed].
+ * @property suggestedReps The repetitions to aim for in the current session. It is not null only
+ * when the exercise has an active [org.librefit.models.RepRange]. Refer to
+ * [org.librefit.util.RepProgression].
  */
 data class PreviousPerformanceSet(
     val reps: Int = 0,
@@ -34,7 +37,8 @@ data class PreviousPerformanceSet(
     val suggestedLoad: Weight? = null,
     val isAmrap: Boolean = false,
     val targetReps: Int = 0,
-    val failed: Boolean = false
+    val failed: Boolean = false,
+    val suggestedReps: Int? = null
 ) {
     /**
      * The repetitions to plan when this performance is applied to a set. An AMRAP set is planned for

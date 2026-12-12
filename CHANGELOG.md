@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
--
+- Rep ranges for double progression: an exercise can climb through a range of repetitions (e.g. 8, 10, 12) and go back to the bottom with more weight once the top is completed.
 
 ### Changed
 

@@ -37,6 +37,7 @@ Releases are signed APKs published on [GitHub Releases](https://github.com/Radix
 
 - **Supersets**: group exercises into supersets, shown in blue, with one rest per round and a pointer to the next exercise in the round.
 - **Progressive overload**: workouts can start from progressed loads, stepping set weights by each exercise's weight increase.
+- **Rep ranges**: set a range and step per exercise (e.g. 8 to 12 by 2). Reps climb after every clean session, then drop back to the bottom with more weight once the top is done.
 - **AMRAP sets**: mark a set as "as many reps as possible". It stays AMRAP in the next session with the same target and is planned for that target.
 - **Assisted bodyweight sets**, and set types that only show in the routine editor.
 - **Failed sets**: failing a set rests 30 seconds longer, and next session shows that set's previous performance in red.

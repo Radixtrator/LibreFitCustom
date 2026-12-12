@@ -15,6 +15,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import kotlinx.serialization.Serializable
 import org.librefit.enums.SetMode
+import org.librefit.models.RepRange
 import org.librefit.models.Weight
 import kotlin.random.Random
 
@@ -38,6 +39,11 @@ import kotlin.random.Random
  * whenever every set of this exercise has been completed without being marked as
  * [Set.failed]. A value of zero disables the progression. It is editable by the user in
  * [org.librefit.ui.screens.workout.WorkoutScreen] and [org.librefit.ui.screens.editWorkout.EditWorkoutScreen]
+ * @property repRangeMin The bottom of the repetition range of the exercise, refer to [RepRange.min].
+ * Zero disables the range, so the planned repetitions stay fixed.
+ * @property repRangeMax The top of the repetition range of the exercise, refer to [RepRange.max].
+ * @property repRangeStep The repetitions added after every successful session, refer to
+ * [RepRange.step].
  * @property position The explicit position of the exercise in its parent workout. It is used to
  * keep exercise order stable across reloads and edits.
  * @property workoutId This is a foreign key reference to the [Workout] entity.
@@ -73,6 +79,9 @@ data class Exercise(
     val setMode: SetMode = SetMode.LOAD,
     val restTime: Int = 0,
     @ColumnInfo(defaultValue = "0.0") val weightIncrement: Weight = Weight.zero(),
+    @ColumnInfo(defaultValue = "0") val repRangeMin: Int = 0,
+    @ColumnInfo(defaultValue = "0") val repRangeMax: Int = 0,
+    @ColumnInfo(defaultValue = "1") val repRangeStep: Int = RepRange.DEFAULT_STEP,
     val position: Int = 0,
     val supersetGroupId: Long? = null,
     val workoutId: Long = 0// Foreign key reference to Workout
