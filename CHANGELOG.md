@@ -9,8 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Rep ranges for double progression: an exercise can climb through a range of repetitions (e.g. 8, 10, 12) and go back to the bottom with more weight once the top is completed.
-- Deload offer: after missed reps in 3 sessions in a row at the same weight, the exercise card offers to drop the weight by 10% (rounded down to 2.5 lb / 1.25 kg) and go back to the bottom of the rep range.
+-
 
 ### Changed
 
@@ -27,6 +26,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 -
+
+## [0.5.0-custom.5] - 2026-12-14
+
+### Added
+
+- Rep ranges for double progression: an exercise can climb through a range of repetitions (e.g. 8, 10, 12) and go back to the bottom with more weight once the top is completed.
+- Deload offer: after missed reps in 3 sessions in a row at the same weight, the exercise card offers to drop the weight by 10% (rounded down to 2.5 lb / 1.25 kg) and go back to the bottom of the rep range.
 
 ## [0.5.0-custom.4] - 2026-12-07
 
