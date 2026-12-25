@@ -25,7 +25,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- List flickering [#200](https://github.com/LibreFitOrg/LibreFit/issues/200)
+-
+
+## [0.5.0-custom.6] - 2026-12-25
+
+### Changed
+
+- The filters of the exercises screen are now chips
+- Updated the libraries and build tools, following upstream LibreFit
+
+### Fixed
+
+- List flickering [#200](https://github.com/LibreFitOrg/LibreFit/issues/200), also when an exercise card is folded or unfolded
 
 ## [0.5.0-custom.5] - 2026-12-14
 
