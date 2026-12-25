@@ -25,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
--
+- List flickering [#200](https://github.com/LibreFitOrg/LibreFit/issues/200)
 
 ## [0.5.0-custom.5] - 2026-12-14
 
