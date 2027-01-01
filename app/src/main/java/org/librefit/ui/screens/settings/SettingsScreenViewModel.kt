@@ -39,6 +39,7 @@ class SettingsScreenViewModel(
     val keepScreenOn = userPreferences.workoutScreenOn
     val language = userPreferences.language
     val restTimerSoundOn = userPreferences.restTimerSoundOn
+    val pebbleSyncOn = userPreferences.pebbleSyncOn
     val isSupporter = userPreferences.isSupporter
     val isWorkoutHeaderSticky = userPreferences.isWorkoutHeaderSticky
     val useScrollWheelForInput = userPreferences.useScrollWheelForInput
@@ -66,6 +67,10 @@ class SettingsScreenViewModel(
 
     fun saveRestTimerSoundOn(isOn: Boolean) {
         viewModelScope.launch { userPreferences.saveRestTimerSoundOn(isOn) }
+    }
+
+    fun savePebbleSyncOn(isOn: Boolean) {
+        viewModelScope.launch { userPreferences.savePebbleSyncOn(isOn) }
     }
 
     fun saveIsWorkoutHeaderSticky(isSticky: Boolean) {

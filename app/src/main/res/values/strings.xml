@@ -378,6 +378,9 @@
     <string name="rest_timer_sound">Rest timer sound</string>
     <string name="rest_timer_sound_on_desc">Play a sound when rest timer ends</string>
     <string name="rest_timer_sound_off_desc">Rest timer alerts will be silent</string>
+    <string name="pebble_sync">Pebble watchapp</string>
+    <string name="pebble_sync_on_desc">The current exercise, its weight and reps and the rest timer are shown on your Pebble</string>
+    <string name="pebble_sync_off_desc">Show the current exercise and the rest timer on your Pebble</string>
     <string name="health_connect">Health Connect</string>
     <string name="health_connect_on_desc">Completed workouts are shared with Health Connect</string>
     <string name="health_connect_off_desc">Share completed workouts with Health Connect, so other health and fitness apps can see them</string>

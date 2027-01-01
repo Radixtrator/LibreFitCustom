@@ -49,6 +49,7 @@ class SettingsScreenViewModelTest {
     private lateinit var keepScreenOn: MutableStateFlow<Boolean>
     private lateinit var materialModeOn: MutableStateFlow<Boolean>
     private lateinit var restTimerSoundOn: MutableStateFlow<Boolean>
+    private lateinit var pebbleSyncOn: MutableStateFlow<Boolean>
     private lateinit var isSupporter: MutableStateFlow<Boolean>
     private lateinit var isWorkoutHeaderSticky: MutableStateFlow<Boolean>
     private lateinit var useScrollWheelForInput: MutableStateFlow<Boolean>
@@ -76,6 +77,7 @@ class SettingsScreenViewModelTest {
         keepScreenOn = MutableStateFlow(true)
         materialModeOn = MutableStateFlow(false)
         restTimerSoundOn = MutableStateFlow(true)
+        pebbleSyncOn = MutableStateFlow(false)
         isSupporter = MutableStateFlow(false)
         isWorkoutHeaderSticky = MutableStateFlow(true)
         useScrollWheelForInput = MutableStateFlow(true)
@@ -90,6 +92,7 @@ class SettingsScreenViewModelTest {
         every { userPreferencesRepository.workoutScreenOn } returns keepScreenOn
         every { userPreferencesRepository.materialMode } returns materialModeOn
         every { userPreferencesRepository.restTimerSoundOn } returns restTimerSoundOn
+        every { userPreferencesRepository.pebbleSyncOn } returns pebbleSyncOn
         every { userPreferencesRepository.isSupporter } returns isSupporter
         every { userPreferencesRepository.isWorkoutHeaderSticky } returns isWorkoutHeaderSticky
         every { userPreferencesRepository.useScrollWheelForInput } returns useScrollWheelForInput
@@ -114,6 +117,9 @@ class SettingsScreenViewModelTest {
         }
         coEvery { userPreferencesRepository.saveRestTimerSoundOn(any()) } answers {
             restTimerSoundOn.value = firstArg()
+        }
+        coEvery { userPreferencesRepository.savePebbleSyncOn(any()) } answers {
+            pebbleSyncOn.value = firstArg()
         }
         coEvery { userPreferencesRepository.saveIsSupporter(any()) } answers {
             isSupporter.value = firstArg()
@@ -309,6 +315,23 @@ class SettingsScreenViewModelTest {
             // Initial emission
             assertEquals(true, awaitItem())
             viewModel.saveRestTimerSoundOn(expected)
+            assertEquals(expected, awaitItem())
+        }
+    }
+
+    @Test
+    fun `pebble sync is off until it is turned on`() = runTest {
+        assertFalse(viewModel.pebbleSyncOn.value)
+    }
+
+    @Test
+    fun `pebble sync updates correctly`() = runTest {
+        val expected = true
+
+        viewModel.pebbleSyncOn.test {
+            // Initial emission
+            assertEquals(false, awaitItem())
+            viewModel.savePebbleSyncOn(expected)
             assertEquals(expected, awaitItem())
         }
     }

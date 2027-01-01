@@ -91,6 +91,8 @@ fun SettingsScreen(
 
     val restTimerSoundOn by viewModel.restTimerSoundOn.collectAsStateWithLifecycle()
 
+    val pebbleSyncOn by viewModel.pebbleSyncOn.collectAsStateWithLifecycle()
+
     val preferences by viewModel.preferences.collectAsStateWithLifecycle()
 
     val currentPreference by viewModel.currentPreference.collectAsStateWithLifecycle()
@@ -179,6 +181,7 @@ fun SettingsScreen(
         selectedLanguage = selectedLanguage,
         keepWorkoutScreenOn = keepWorkoutScreenOn,
         restTimerSoundOn = restTimerSoundOn,
+        pebbleSyncOn = pebbleSyncOn,
         isSupporter = isSupporter,
         useScrollWheelForInput = useScrollWheelForInput,
         showExercisesImages = showExercisesImages,
@@ -193,6 +196,7 @@ fun SettingsScreen(
         onMaterialModeChange = viewModel::saveMaterialMode,
         onKeepWorkoutScreenOnChange = viewModel::saveWorkoutScreenOn,
         onRestTimerSoundOnChange = viewModel::saveRestTimerSoundOn,
+        onPebbleSyncOnChange = viewModel::savePebbleSyncOn,
         onIsWorkoutHeaderStickyChange = viewModel::saveIsWorkoutHeaderSticky,
         onShowLibraryChange = viewModel::saveShowLibrary,
         onUseScrollWheelForInputChange = viewModel::saveUseScrollWheelForInput,
@@ -215,6 +219,7 @@ private fun SettingsScreenContent(
     selectedLanguage: Language,
     keepWorkoutScreenOn: Boolean,
     restTimerSoundOn: Boolean,
+    pebbleSyncOn: Boolean,
     isSupporter: Boolean,
     isWorkoutHeaderSticky: Boolean,
     showLibrary: Boolean,
@@ -229,6 +234,7 @@ private fun SettingsScreenContent(
     onMaterialModeChange: (Boolean) -> Unit,
     onKeepWorkoutScreenOnChange: (Boolean) -> Unit,
     onRestTimerSoundOnChange: (Boolean) -> Unit,
+    onPebbleSyncOnChange: (Boolean) -> Unit,
     onIsWorkoutHeaderStickyChange: (Boolean) -> Unit,
     onShowLibraryChange: (Boolean) -> Unit,
     onUseScrollWheelForInputChange: (Boolean) -> Unit,
@@ -333,6 +339,18 @@ private fun SettingsScreenContent(
                         id = if (restTimerSoundOn) R.string.rest_timer_sound_on_desc else R.string.rest_timer_sound_off_desc
                     ),
                     isChecked = restTimerSoundOn
+                )
+            }
+
+            item {
+                SettingItem(
+                    onClick = { onPebbleSyncOnChange(!pebbleSyncOn) },
+                    icon = painterResource(R.drawable.ic_watch),
+                    settingName = stringResource(id = R.string.pebble_sync),
+                    settingDesc = stringResource(
+                        id = if (pebbleSyncOn) R.string.pebble_sync_on_desc else R.string.pebble_sync_off_desc
+                    ),
+                    isChecked = pebbleSyncOn
                 )
             }
 
@@ -515,6 +533,7 @@ fun SettingsScreenPreview() {
     var materialModeOn by remember { mutableStateOf(Random.nextBoolean()) }
     var keepWorkoutScreenOn by remember { mutableStateOf(Random.nextBoolean()) }
     var restTimerSoundOn by remember { mutableStateOf(Random.nextBoolean()) }
+    var pebbleSyncOn by remember { mutableStateOf(Random.nextBoolean()) }
     var isWorkoutHeaderSticky by remember { mutableStateOf(Random.nextBoolean()) }
     var showLibrary by remember { mutableStateOf(Random.nextBoolean()) }
     var dismissScrollWheelInputAutomatically by remember { mutableStateOf(Random.nextBoolean()) }
@@ -532,6 +551,7 @@ fun SettingsScreenPreview() {
             selectedLanguage = Language.SYSTEM,
             keepWorkoutScreenOn = keepWorkoutScreenOn,
             restTimerSoundOn = restTimerSoundOn,
+            pebbleSyncOn = pebbleSyncOn,
             updatePreferences = {},
             isSupporter = Random.nextBoolean(),
             isWorkoutHeaderSticky = isWorkoutHeaderSticky,
@@ -546,6 +566,7 @@ fun SettingsScreenPreview() {
             onMaterialModeChange = { materialModeOn = it },
             onKeepWorkoutScreenOnChange = { keepWorkoutScreenOn = it },
             onRestTimerSoundOnChange = { restTimerSoundOn = it },
+            onPebbleSyncOnChange = { pebbleSyncOn = it },
             onIsWorkoutHeaderStickyChange = { isWorkoutHeaderSticky = it },
             onShowLibraryChange = { showLibrary = it },
             onUseScrollWheelForInputChange = { useScrollWheelForInput = it },

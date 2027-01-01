@@ -59,6 +59,7 @@ private val HEALTH_CONNECT_SYNC_KEY = booleanPreferencesKey("health_connect_sync
 private val AUTO_BACKUP_FOLDER_KEY = stringPreferencesKey("auto_backup_folder")
 private val LAST_AUTO_BACKUP_KEY = longPreferencesKey("last_auto_backup")
 private val AUTO_BACKUP_FAILED_KEY = booleanPreferencesKey("auto_backup_failed")
+private val PEBBLE_SYNC_KEY = booleanPreferencesKey("pebble_sync")
 /**
  * Central repository managing application-level preferences, including theme, unit systems, and language.
  *
@@ -194,6 +195,18 @@ class UserPreferencesRepository(
     /** Whether the last automatic backup could not be written, e.g. the folder was deleted */
     val autoBackupFailed: StateFlow<Boolean> = dataStore.data
         .map { preferences -> preferences[AUTO_BACKUP_FAILED_KEY] == true }
+        .stateIn(
+            scope = applicationScope,
+            started = SharingStarted.Eagerly,
+            initialValue = false
+        )
+
+    /**
+     * Whether the workout is mirrored to the `librefit-companion` watchapp on a Pebble watch. Off
+     * until the user turns it on, refer to [org.librefit.helpers.PebbleSync].
+     */
+    val pebbleSyncOn: StateFlow<Boolean> = dataStore.data
+        .map { preferences -> preferences[PEBBLE_SYNC_KEY] == true }
         .stateIn(
             scope = applicationScope,
             started = SharingStarted.Eagerly,
@@ -393,6 +406,10 @@ class UserPreferencesRepository(
             if (succeeded) preferences[LAST_AUTO_BACKUP_KEY] = time
             preferences[AUTO_BACKUP_FAILED_KEY] = !succeeded
         }
+    }
+
+    suspend fun savePebbleSyncOn(isOn: Boolean) {
+        dataStore.edit { preferences -> preferences[PEBBLE_SYNC_KEY] = isOn }
     }
 
     suspend fun saveShowLibrary(show: Boolean) {

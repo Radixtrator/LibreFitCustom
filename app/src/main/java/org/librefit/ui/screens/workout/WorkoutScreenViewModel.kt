@@ -33,11 +33,13 @@ import org.librefit.db.relations.WorkoutWithExercisesAndSets
 import org.librefit.db.repository.DatasetRepository
 import org.librefit.db.repository.UserPreferencesRepository
 import org.librefit.db.repository.WorkoutRepository
+import org.librefit.enums.PebbleCommand
 import org.librefit.enums.PreviousPerformanceSet
 import org.librefit.enums.SetMode
 import org.librefit.enums.WorkoutState
 import org.librefit.enums.exercise.Category
 import org.librefit.enums.exercise.Equipment
+import org.librefit.helpers.PebbleSync
 import org.librefit.models.RepRange
 import org.librefit.models.Weight
 import org.librefit.nav.Route
@@ -49,10 +51,13 @@ import org.librefit.ui.models.UiExerciseWithSets
 import org.librefit.ui.models.UiSet
 import org.librefit.ui.models.UiWorkout
 import org.librefit.ui.models.UiWorkoutWithExercisesAndSets
+import org.librefit.ui.models.currentSet
+import org.librefit.ui.models.lastCompletedSetId
 import org.librefit.ui.models.mappers.toEntity
 import org.librefit.ui.models.mappers.toUi
 import org.librefit.ui.models.moveExercise
 import org.librefit.ui.models.nextInSupersetRound
+import org.librefit.ui.models.pebbleStatus
 import org.librefit.ui.models.prefilledFrom
 import org.librefit.ui.models.FAILED_SET_EXTRA_REST
 import org.librefit.ui.models.restTimeAfterCompleting
@@ -75,6 +80,7 @@ class WorkoutScreenViewModel(
     private val datasetRepository: DatasetRepository,
     private val ioDispatcher: CoroutineDispatcher,
     private val mainDispatcher: CoroutineDispatcher,
+    private val pebbleSync: PebbleSync,
 ) : ViewModel() {
 
     private val _idsOfSetsWithStopwatchNotStartedAtLeastOnce =
@@ -892,6 +898,7 @@ class WorkoutScreenViewModel(
     init {
         workoutServiceManager.startStopwatch()
         observeChanges()
+        observePebble()
     }
 
 
@@ -904,6 +911,76 @@ class WorkoutScreenViewModel(
                 }
             }
         }
+    }
+
+    /**
+     * Keeps the Pebble watchapp in step with the workout, refer to [PebbleSync]: it shows the set
+     * being trained and the rest timer, and the commands of its buttons are applied here as the
+     * same action would be done on the screen.
+     *
+     * Nothing is sent while the user did not turn the watchapp on in the settings.
+     */
+    private fun observePebble() {
+        pebbleSync.setCommandListener(::applyPebbleCommand)
+
+        viewModelScope.launch(mainDispatcher) {
+            // The rest ticks every second, but the watch counts it down on its own and is only sent
+            // the rest when it starts, ends or changes length, refer to needsSending
+            combine(exercises, restTime, userPreferences.pebbleSyncOn) { exercises, rest, isOn ->
+                Triple(exercises, rest, isOn)
+            }.collect { (exercises, rest, isOn) ->
+                pebbleSync.setEnabled(isOn)
+
+                // The workout is brought up on the watch by itself, as long as there is something
+                // to show on it
+                if (isOn && !isWatchAppOpened && exercises.isNotEmpty()) {
+                    isWatchAppOpened = true
+                    pebbleSync.openWatchApp()
+                }
+
+                pebbleSync.publish(
+                    exercises.pebbleStatus(
+                        unitSystem = userPreferences.unitSystem.value,
+                        restSeconds = rest,
+                        restTotal = initialRestTime
+                    )
+                )
+            }
+        }
+    }
+
+    /** Whether the watchapp has been brought up on the watch for this workout already */
+    private var isWatchAppOpened = false
+
+    /**
+     * Applies a command the watch sent, which is the same as the action of the screen: completing
+     * or taking back a set, which restarts or stops its rest as usual, and changing the rest timer.
+     */
+    private fun applyPebbleCommand(command: PebbleCommand) {
+        when (command) {
+            PebbleCommand.COMPLETE_SET ->
+                exercises.value.currentSet()?.let { updateSetCompleted(true, it.set.id) }
+
+            PebbleCommand.UNDO_SET ->
+                exercises.value.lastCompletedSetId()?.let { updateSetCompleted(false, it) }
+
+            PebbleCommand.REST_PLUS_TEN_SECONDS -> modifyRestTime(addTenSeconds = true)
+            PebbleCommand.REST_MINUS_TEN_SECONDS -> modifyRestTime(addTenSeconds = false)
+
+            PebbleCommand.END_REST -> {
+                val rest = restTime.value
+                if (rest > 0) workoutServiceManager.addToRestTime(-rest)
+            }
+        }
+    }
+
+    override fun onCleared() {
+        // The watch is told that the workout is over, and a command arriving afterwards is dropped
+        if (userPreferences.pebbleSyncOn.value) {
+            pebbleSync.clear()
+        }
+        pebbleSync.setCommandListener(null)
+        super.onCleared()
     }
 
     fun toggleStopwatch() {

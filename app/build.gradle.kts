@@ -222,4 +222,7 @@ dependencies {
 
     // Reorder items in edit workout/routine lists
     implementation(libs.reorderable)
+
+    // Talk to the Pebble watchapp (librefit-companion) through the Pebble phone app
+    implementation(libs.pebblekit)
 }

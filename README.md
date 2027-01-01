@@ -52,6 +52,13 @@ Releases are signed APKs published on [GitHub Releases](https://github.com/Radix
 - Rest-over sound that plays over music and with the phone locked.
 - Collapsible exercise cards, a header that scrolls away, and no add exercise button.
 
+### Pebble companion
+
+- **Pebble watchapp**: the exercise being trained, its weight and reps, the set number and the rest
+  timer on your wrist, with buttons to complete the set, undo the last one and adjust or end the
+  rest. Source in [`pebble/librefit-companion`](pebble/librefit-companion), turned on in Settings →
+  General → *Pebble watchapp*.
+
 ### Home screen and routines
 
 - The last workout is shown at the top of the home screen.

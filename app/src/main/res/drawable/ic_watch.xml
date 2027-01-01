@@ -1,0 +1,29 @@
+<!--
+  ~ SPDX-License-Identifier: GPL-3.0-or-later
+  ~ Copyright (c) 2026. The LibreFit Contributors
+  ~
+  ~ LibreFit is subject to additional terms covering author attribution and trademark usage;
+  ~ see the ADDITIONAL_TERMS.md and TRADEMARK_POLICY.md files in the project root.
+  -->
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:height="24dp"
+    android:tint="#000000"
+    android:viewportHeight="24"
+    android:viewportWidth="24"
+    android:width="24dp">
+
+    <!-- The straps of the watch -->
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M9,0L15,0L15,3.3L9,3.3ZM9,20.7L15,20.7L15,24L9,24Z" />
+    <!-- The body of the watch, as a ring, and its hands -->
+    <path
+        android:fillColor="@android:color/white"
+        android:fillType="evenOdd"
+        android:pathData="M12,4A8,8 0 1,0 12,20A8,8 0 1,0 12,4ZM12,6.6A5.4,5.4 0 1,1 12,17.4A5.4,5.4 0 1,1 12,6.6Z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M11.3,7.4L12.7,7.4L12.7,12.5L16,14.6L15.2,15.9L11.3,13.4Z" />
+
+</vector>

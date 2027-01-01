@@ -1,0 +1,3 @@
+# Build output of the Pebble tool
+build/
+.lock-waf*

@@ -27,6 +27,7 @@ import org.librefit.helpers.DataHelper
 import org.librefit.helpers.HealthConnectSync
 import org.librefit.helpers.WorkoutBackup
 import org.librefit.helpers.NotificationHelper
+import org.librefit.helpers.PebbleSync
 import org.librefit.helpers.SoundPlayer
 import org.librefit.nav.Route
 import org.librefit.services.WorkoutServiceManager
@@ -81,6 +82,7 @@ val libreFitModules = module {
     singleOf(::DataHelper)
     singleOf(::NotificationHelper)
     single { SoundPlayer(androidContext(), get(named<MainDispatcher>())) }
+    single { PebbleSync(androidContext(), get(named<ApplicationScope>())) }
     singleOf(::WorkoutServiceManager)
     singleOf(::GlobalExceptionHandler)
 
@@ -128,6 +130,7 @@ val libreFitModules = module {
             get(),
             get(named<IoDispatcher>()),
             get(named<MainDispatcher>()),
+            get(),
         )
     }
 }

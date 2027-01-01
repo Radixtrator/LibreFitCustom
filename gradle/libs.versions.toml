@@ -24,6 +24,7 @@ reorderable = "3.1.0"
 nav3Core = "1.2.2"
 lifecycleViewmodelNav3 = "2.11.1"
 koin = "4.2.2"
+pebbleKit = "1.3.2"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version = "1.19.1" }
@@ -67,6 +68,7 @@ reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reo
 koin-android = { group = "io.insert-koin", name = "koin-android", version.ref = "koin" }
 koin-androidx-compose = { group = "io.insert-koin", name = "koin-androidx-compose", version.ref = "koin" }
 koin-test = { group = "io.insert-koin", name = "koin-test", version.ref = "koin" }
+pebblekit = { group = "io.rebble.pebblekit2", name = "client", version.ref = "pebbleKit" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

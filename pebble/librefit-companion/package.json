@@ -1,0 +1,55 @@
+{
+  "name": "librefit-companion",
+  "author": "Lucas Plabst",
+  "version": "1.0.0",
+  "keywords": ["pebble-app"],
+  "private": true,
+  "dependencies": {},
+  "pebble": {
+    "displayName": "LibreFit",
+    "uuid": "3ad28777-2aad-4f8c-aaec-62e90583f92a",
+    "sdkVersion": "3",
+    "enableMultiJS": true,
+    "targetPlatforms": [
+      "aplite",
+      "basalt",
+      "chalk",
+      "diorite",
+      "emery",
+      "flint",
+      "gabbro"
+    ],
+    "watchapp": {
+      "watchface": false
+    },
+    "messageKeys": {
+      "EXERCISE_NAME": 0,
+      "WEIGHT": 1,
+      "REPS": 2,
+      "SET_NUMBER": 3,
+      "TOTAL_SETS": 4,
+      "REST_SECONDS": 5,
+      "ACTIVE": 6,
+      "REST_TOTAL": 7,
+      "IS_DURATION": 8,
+      "COMMAND": 9,
+      "SEQUENCE": 10
+    },
+    "companionApp": {
+      "android": {
+        "url": "https://github.com/Radixtrator/LibreFitCustom",
+        "apps": [
+          {
+            "package": "org.librefit.app"
+          },
+          {
+            "package": "org.librefit.app.debug"
+          }
+        ]
+      }
+    },
+    "resources": {
+      "media": []
+    }
+  }
+}
